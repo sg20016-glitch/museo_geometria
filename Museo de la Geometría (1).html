@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Museo de la Geometría</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:linear-gradient(#2a0a05,#8c3a2c)}
+canvas{display:block}
+.o{position:fixed;pointer-events:none;color:#FFFFFF;text-align:center}
+#t{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.2s;text-shadow:0 0 18px #FFFFFF;padding:0 5%}
+#t h1{font-size:clamp(24px,5.2vw,64px);margin:0;letter-spacing:.14em;font-weight:300}
+#t p{font-size:clamp(13px,2vw,24px);margin:.6em 0 0;color:#E8DCC8}
+#r{top:12px;left:12px;background:#5C150Add;border:1px solid #FFFFFF;border-radius:20px;padding:6px 14px;font-size:clamp(11px,1.5vw,15px);opacity:0;transition:opacity .5s}
+#u{left:50%;transform:translateX(-50%);bottom:72px;width:min(900px,92%);font-size:clamp(13px,1.9vw,22px);line-height:1.35;background:#5C150Ae6;border-bottom:2px solid #FFFFFF;padding:7px 14px;border-radius:6px;opacity:0;transition:opacity .3s;box-sizing:border-box}
+#f{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#5C150A66;padding:0 6%;transition:opacity 1.5s;opacity:0}
+#f h2{font-size:clamp(18px,3.4vw,42px);margin:0;letter-spacing:.06em;color:#E8DCC8;text-shadow:0 0 14px #000}
+#f p{font-size:clamp(13px,1.9vw,23px);max-width:820px;font-style:italic;margin:14px 0 0;opacity:0;transition:opacity 1.5s;text-shadow:0 0 10px #000}
+#k{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;background:#5C150Ae6;box-sizing:border-box}
+#k button{background:#FFFFFF;color:#5C150A;border:0;border-radius:6px;padding:6px 12px;font-weight:bold;font-size:15px;cursor:pointer}
+#sl{flex:1;accent-color:#FFFFFF}
+</style></head><body>
+<div id="t" class="o"><h1>MUSEO DE LA GEOMETRÍA</h1><p>Un recorrido por el fascinante mundo de las formas</p></div>
+<div id="r" class="o"></div><div id="u" class="o"></div>
+<div id="f" class="o"><h2>LA GEOMETRÍA ESTÁ EN TODAS PARTES.<br>SOLO NECESITAS APRENDER A OBSERVARLA.</h2><p id="fp">Desde las construcciones más antiguas hasta la arquitectura del futuro, la geometría nos permite comprender, representar y transformar el mundo que nos rodea.</p></div>
+<div id="k"><button id="pp">⏸</button><button id="rs">↺</button><button id="vo">🔇 Voz</button><input id="sl" type="range" min="0" max="186" step=".1" value="0"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),T=186,PI=Math.PI,NB=0x5C150A,AB=0x8c3a2c,TQ=0xFFFFFF,GD=0xE8DCC8,WW=0xFFFFFF;
+const sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},V=(x,y,z)=>new THREE.Vector3(x,y,z),lp=(a,b,u)=>a.clone().lerp(b,u);
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,500);S.fog=new THREE.FogExp2(0x5C150A,.011);
+function rs(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+S.add(new THREE.HemisphereLight(0xf0ddd6,0x5C150A,.7));const DL=new THREE.DirectionalLight(0xfff1e6,.5);DL.position.set(10,30,60);S.add(DL);
+const PL=new THREE.PointLight(TQ,1.3,24);S.add(PL);
+const M=(c,r=.5,m=.1)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const mW=M(NB,.55),mF=M(0x2a0a05,.18,.9),mG=M(GD,.3,.8),led=new THREE.MeshBasicMaterial({color:TQ}),ledX=new THREE.MeshBasicMaterial({color:TQ});
+const glass=new THREE.MeshBasicMaterial({color:TQ,transparent:true,opacity:.25});
+const slab=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);S.add(o);return o};
+const gr=slab(300,1,400,0,-.5,-80,M(0x2a0a05,.9));const gh=new THREE.GridHelper(300,60,TQ,AB);gh.position.y=.01;gh.material.transparent=true;gh.material.opacity=.25;S.add(gh);
+// ---- museo
+function seg(z0,z1,hw){const L=z0-z1,zc=(z0+z1)/2;slab(2*hw,.4,L,0,-.2,zc,mF);slab(2*hw,.4,L,0,10.2,zc,mW);
+[-1,1].forEach(s=>{slab(.4,10,L,s*(hw+.2),5,zc,mW);slab(.14,.05,L,s*(hw-1),.04,zc,led);slab(.14,.05,L,s*hw*.5,9.97,zc,led);slab(.06,.14,L,s*(hw-.02),3.2,zc,led)})}
+function plane(z,hw){[-1,1].forEach(s=>{slab(hw-3,10,.5,s*(3+(hw-3)/2),5,z,mW);slab(.2,8,.6,s*3.05,4,z,mG)});slab(6,2,.5,0,9,z,mW);slab(6.4,.2,.6,0,8.05,z,mG)}
+const DP=[];function door(z,dz){const a=new THREE.Mesh(new THREE.BoxGeometry(3,8,.15),glass),b=a.clone();a.position.set(-1.5,4,z+dz);b.position.set(1.5,4,z+dz);S.add(a,b);DP.push({z,a,b})}
+seg(0,-20,9);[-20,-48,-76,-104,-132].forEach(d=>{seg(d,d-20,9);seg(d-20,d-28,3);plane(d-20,9);plane(d,9)});plane(-48,9);seg(-160,-190,12);plane(-160,12);slab(24,10,.5,0,5,-190,mW);
+[0,-20,-48,-76,-104,-132,-160].forEach(z=>door(z,z?.4:1.7));
+[-1,1].forEach(s=>{slab(19,14,2,s*12.5,7,.5,mW);for(let k=0;k<4;k++)slab(.2,14,.1,s*(5+k*5),7,1.6,ledX)});slab(6,6,2,0,11,.5,mW);slab(6.4,.2,.6,0,8.05,1.6,mG);
+[-1,1].forEach(s=>slab(.2,8,.6,s*3.05,4,1.6,mG));slab(44,.4,1,0,14.1,1.4,ledX);
+// ---- visitante
+const VS=new THREE.Group(),mj=M(0xd8d0c0,.8,0),mp=M(0x2a2f3a,.8,0),ms=M(0xc99a78,.6,0),mh=M(0x241a14,.9,0);
+function limb(w,h,m,x,y){const g=new THREE.Group(),o=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),m);o.position.y=-h/2;g.add(o);g.position.set(x,y,0);VS.add(g);return g}
+const lL=limb(.22,.95,mp,-.14,.95),lR=limb(.22,.95,mp,.14,.95),aL=limb(.16,.7,mj,-.38,1.65),aR=limb(.16,.7,mj,.38,1.65);
+const tor_=new THREE.Mesh(new THREE.BoxGeometry(.58,.78,.3),mj);tor_.position.y=1.35;const hd=new THREE.Group(),hs=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),ms),hr=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),mh);hr.position.z=.04;hd.add(hs,hr);hd.position.y=1.9;VS.add(tor_,hd);
+const sh=new THREE.Mesh(new THREE.CircleGeometry(.5,20).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.5}));sh.position.y=.03;VS.add(sh);S.add(VS);
+const WP=[[0,40],[12,0],[20,-20],[27,-28],[37,-32],[45,-48],[52,-56],[67,-60],[75,-76],[82,-84],[97,-88],[105,-104],[112,-112],[127,-116],[135,-132],[142,-140],[157,-144],[165,-160],[172,-170],[186,-173]];
+function vz(t){for(let i=1;i<WP.length;i++)if(t<=WP[i][0]){const a=WP[i-1],b=WP[i];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return WP[WP.length-1][1]}
+// ---- etiquetas y elementos
+function spr(txt,h=.55){const L=txt.split('\n'),c=document.createElement('canvas');c.width=512;c.height=80*L.length;const g=c.getContext('2d');g.fillStyle='rgba(92,21,10,.92)';g.strokeStyle='#FFFFFF';g.lineWidth=4;g.beginPath();g.roundRect?g.roundRect(4,4,504,c.height-8,18):g.rect(4,4,504,c.height-8);g.fill();g.stroke();g.fillStyle='#FFFFFF';g.font='bold 40px Arial';g.textAlign='center';g.textBaseline='middle';L.forEach((l,i)=>g.fillText(l,256,40+80*i));
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,fog:false}));s.scale.set(h*6.4,h*L.length,1);s.renderOrder=9;return s}
+const E=[];function el(x,y,z,t0,t1,fl=0){const g=new THREE.Group();g.position.set(x,y,z);g.visible=false;g.userData={t0,t1,fl};S.add(g);E.push(g);return g}
+const bm=c=>new THREE.MeshBasicMaterial({color:c});
+const P3=(g,x,y,r=.2,c=GD)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),bm(c));m.position.set(x,y,0);g.add(m)};
+const LB=(g,t,x,y,h=.55)=>{const s=spr(t,h);s.position.set(x,y,0);g.add(s)};
+function BR(g,x1,y1,x2,y2,c=TQ,w=.09){const a=V(x1,y1,0),b=V(x2,y2,0),m=new THREE.Mesh(new THREE.BoxGeometry(w,w,1).translate(0,0,.5),bm(c));m.position.copy(a);m.lookAt(b);m.scale.z=a.distanceTo(b);g.add(m)}
+const AR=(g,r,a0,a1,c=GD)=>g.add(new THREE.Mesh(new THREE.RingGeometry(r-.07,r+.07,48,1,a0*PI/180,(a1-a0)*PI/180),new THREE.MeshBasicMaterial({color:c,side:2})));
+const wire=(geo,c,x,y,z,sp)=>{const g=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,wireframe:true}));g.position.set(x,y,z);g.userData.sp=sp;S.add(g);return g};
+const DEC=[];function ped(x,z,w=1.2){const o=new THREE.Mesh(new THREE.CylinderGeometry(w*.5,w*.6,1,24),mG);o.position.set(x,.5,z);S.add(o)}
+[-20,-48,-76,-104,-132].forEach(d=>[-7.5,7.5].forEach((x,i)=>{ped(x,d-6);ped(x,d-14);DEC.push(wire(i?new THREE.OctahedronGeometry(.8):new THREE.IcosahedronGeometry(.8),GD,x,1.9,d-6,.5),wire(i?new THREE.IcosahedronGeometry(.8):new THREE.OctahedronGeometry(.8),GD,x,1.9,d-14,-.5))}));
+// Sala 2 (a=20)
+{const z=-37;ped(-6,z,2.4);ped(0,z,5);ped(6,z,3);
+let g=el(-6,2.6,z,25,44,3);const py=new THREE.Mesh(new THREE.ConeGeometry(2,3,4),new THREE.MeshBasicMaterial({color:GD,wireframe:true}));py.rotation.y=PI/4;g.add(py);LB(g,'Pirámides · Egipto',0,2.6);
+g=el(0,3.2,z,30,44,2);[-1.3,0,1.3].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.3,.35,3.4,10),new THREE.MeshBasicMaterial({color:TQ,wireframe:true}));c.position.x=x;g.add(c)});const cp=new THREE.Mesh(new THREE.BoxGeometry(4.2,.35,.9),new THREE.MeshBasicMaterial({color:GD,wireframe:true}));cp.position.y=1.9;g.add(cp);LB(g,'Columnas · Grecia',0,2.9);
+g=el(6,3.2,z,35,44,2);BR(g,-1.5,-2,1.5,-2);BR(g,-1.5,-2,-1.5,2);BR(g,1.5,-2,-1.5,2);for(let i=0;i<=3;i++)P3(g,-1.5+i,-2,.12);for(let i=1;i<=4;i++)P3(g,-1.5,-2+i,.12);for(let i=1;i<4;i++)P3(g,1.5-i*.75,-2+i,.12);LB(g,'Medir terrenos\nTriángulo 3-4-5',0,3);}
+// Sala 3 (a=45)
+{const z=-65,a=45,b=74;let g=el(0,3.8,z,a+5,a+19);P3(g,0,0,.25,WW);LB(g,'Punto',0,1.1);
+g=el(0,3.8,z,a+9,a+19);BR(g,-6,0,6,0);LB(g,'Línea',4.5,.9);
+g=el(0,3.8,z,a+13,a+19);[[-6,-2.5,6,-2.5],[6,-2.5,6,2.5],[6,2.5,-6,2.5],[-6,2.5,-6,-2.5]].forEach(q=>BR(g,...q,GD));g.add(new THREE.Mesh(new THREE.PlaneGeometry(12,5),new THREE.MeshBasicMaterial({color:TQ,transparent:true,opacity:.15,side:2})));LB(g,'Plano',0,-3.4);
+g=el(0,3.8,z,a+19,b);BR(g,-5,0,5,0,TQ,.12);[-5,0,5].forEach(x=>P3(g,x,0,.28,x?GD:WW));LB(g,'A · extremo',-5,-1);LB(g,'B · extremo',5,-1);LB(g,'M · punto medio',0,-1);LB(g,'longitud AB = 10 u',0,1.2,.6)}
+// Sala 4 (a=75)
+{const z=-93,a=75,b=104;let g=el(0,3.9,z,a+4,b,1);g.add(new THREE.Mesh(new THREE.TorusGeometry(3.5,.07,10,64),bm(TQ)));
+g=el(0,3.9,z,a+8,b,1);P3(g,0,0,.25,WW);LB(g,'Centro O',-1.7,-.8);
+g=el(0,3.9,z,a+12,b,1);BR(g,0,0,3.5,0,GD,.1);LB(g,'Radio r',1.9,.7);
+g=el(0,3.9,z,a+16,b,1);BR(g,0,-3.5,0,3.5,GD,.1);LB(g,'Diámetro d = 2r',-2.7,2.3);
+g=el(0,3.9,z,a+20,b,1);BR(g,-3.29,-1.2,3.29,-1.2,WW);P3(g,-3.29,-1.2,.15,WW);P3(g,3.29,-1.2,.15,WW);LB(g,'Cuerda',0,-1.9);
+g=el(0,3.9,z,a+23,b,1);LB(g,'Circunferencia',4.8,3.4);
+g=el(0,3.9,z,a+25,b,1);g.add(new THREE.Mesh(new THREE.CircleGeometry(3.5,48),new THREE.MeshBasicMaterial({color:TQ,transparent:true,opacity:.18,side:2})));LB(g,'Círculo',0,-4.4);
+g=el(0,3.9,z,a+28,b,1);LB(g,'d = 2r',5,.2,.7)}
+// Sala 5 (a=105)
+const AN=[['Ángulo agudo','Mide menos de 90°.',[0,45],[[0,45,2.2,0]],[['Agudo 45°',22.5,3.6]]],['Ángulo recto','Mide exactamente 90°.',[0,90],[[0,90,2.2,0]],[['Recto 90°',45,3.6]]],['Ángulo obtuso','Mide entre 90° y 180°.',[0,135],[[0,135,2.2,0]],[['Obtuso 135°',67,3.8]]],['Ángulo llano','Mide 180°: sus lados forman una recta.',[0,180],[[0,180,2.2,0]],[['Llano 180°',90,3.6]]],['Ángulo cóncavo','Mide entre 180° y 360°.',[0,90],[[90,360,2.2,0]],[['Cóncavo 270°',225,3.8]]],['Ángulos complementarios','Suman 90°.',[0,30,90],[[0,30,2.2,0],[30,90,3,1]],[['30°',15,3.5],['60°',60,4.2],['30° + 60° = 90°',45,5.6]]],['Ángulos suplementarios','Suman 180°.',[0,120,180],[[0,120,2.2,0],[120,180,3,1]],[['120°',60,3.5],['60°',150,4.2],['120° + 60° = 180°',90,5.6]]],['Ángulos adyacentes','Comparten vértice y un lado común.',[0,50,130],[[0,50,2.2,0],[50,130,3,1]],[['α = 50°',25,3.5],['β = 80°',90,4.2],['lado común',50,6]]],['Ángulos opuestos por el vértice','Miden lo mismo.',[0,60,180,240],[[0,60,2.2,0],[180,240,2.2,0],[60,180,3,1],[240,360,3,1]],[['60°',30,3.5],['60°',210,3.5],['120°',120,4.2],['120°',300,4.2]]]];
+AN.forEach((n,i)=>{const t0=108+i*3,g=el(-1.5,2.4,-121,t0,t0+3);n[2].forEach(d=>BR(g,0,0,6*Math.cos(d*PI/180),6*Math.sin(d*PI/180),TQ,.1));P3(g,0,0,.22,WW);
+n[3].forEach(r=>AR(g,r[2],r[0],r[1],r[3]?WW:GD));n[4].forEach(l=>LB(g,l[0],l[2]*Math.cos(l[1]*PI/180),l[2]*Math.sin(l[1]*PI/180),.5));LB(g,n[0],1.5,5.2,.6)});
+// Sala 6 (a=135)
+const TR=[['Equilátero','tres lados iguales',[[0,0],[2.2,0],[1.1,1.905]]],['Isósceles','dos lados iguales',[[0,0],[2.2,0],[1.1,2.4]]],['Escaleno','tres lados distintos',[[0,0],[2.4,0],[.7,1.5]]],['Acutángulo','tres ángulos agudos',[[0,0],[2.2,0],[1.4,1.8]]],['Rectángulo','un ángulo de 90°',[[0,0],[2,0],[0,1.5]]],['Obtusángulo','un ángulo obtuso',[[0,0],[2.4,0],[-.6,1.2]]]];
+TR.forEach((t,i)=>{const t0=139+i*4,x=-6+(i%3)*6,y=i<3?6.6:2.8,p=t[2].map(q=>[q[0],q[1]]),cx=(Math.min(...p.map(q=>q[0]))+Math.max(...p.map(q=>q[0])))/2,cy=Math.max(...p.map(q=>q[1]))/2;p.forEach(q=>{q[0]=(q[0]-cx)*1.3;q[1]=(q[1]-cy)*1.3});
+const an=p.map((q,k)=>{const a=p[(k+1)%3],b=p[(k+2)%3],u=[a[0]-q[0],a[1]-q[1]],v=[b[0]-q[0],b[1]-q[1]];return Math.round(Math.acos((u[0]*v[0]+u[1]*v[1])/Math.hypot(...u)/Math.hypot(...v))*180/PI)});
+[0,1,2].forEach(k=>{const g=el(x,y,-125,t0+k*.6,165,2),a=p[k],b=p[(k+1)%3];BR(g,a[0],a[1],b[0],b[1],k==1?GD:TQ,.1)});
+let g=el(x,y,-125,t0+1.8,165,2);g.add(new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],q[1])))),new THREE.MeshBasicMaterial({color:TQ,transparent:true,opacity:.2,side:2})));p.forEach((q,k)=>{P3(g,q[0],q[1],.1);const s=spr('ABC'[k],.3);s.position.set(q[0]*1.15,q[1]*1.15+(q[1]>.5?.2:-.25),0);g.add(s)});
+g=el(x,y,-125,t0+2.4,165,2);LB(g,t[0]+'\n'+an.join('° · ')+'°',0,Math.max(...p.map(q=>q[1]))+.7,.4)});
+{const g=el(0,9.3,-125,160,165);LB(g,'Aplicaciones: puentes · techos · soportes',0,0,.55)}
+// Sala final
+const FG=new THREE.Group();FG.position.set(0,0,-176);FG.visible=false;S.add(FG);const OB=[];
+{const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.8),new THREE.MeshBasicMaterial({color:GD,wireframe:true}));c.position.y=5;FG.add(c);OB.push([c,.4]);
+const ped_=new THREE.Mesh(new THREE.CylinderGeometry(4,4.5,.5,40),mG);ped_.position.y=.25;FG.add(ped_);
+for(let k=0;k<12;k++){const o=new THREE.Group();o.position.y=5;FG.add(o);OB.push([o,.15+k*.04]);const r=3.5+k%4*1.2,a=k*PI/6;let m;
+if(k%4==0)m=new THREE.Mesh(new THREE.TorusGeometry(.9,.04,8,32),bm(TQ));else if(k%4==1)m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-.8,-.6),new THREE.Vector2(.8,-.6),new THREE.Vector2(0,.8)])),new THREE.MeshBasicMaterial({color:GD,side:2,transparent:true,opacity:.8}));else if(k%4==2)m=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),bm(WW));else m=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,1.6),bm(TQ));
+m.position.set(Math.cos(a)*r,Math.sin(k)*1.5,Math.sin(a)*r);o.add(m);OB.push([m,1])}}
+// ---- guion
+const Q=[[1,'Hoy visitaremos un museo diferente: un espacio dedicado por completo a las formas y a las matemáticas.'],[15,'Bienvenidos al Museo de la Geometría, un recorrido por el fascinante mundo de las formas.'],[25,'En la primera sala descubrimos el origen de la geometría. Las pirámides de Egipto muestran su dominio de las formas y las medidas.'],[31,'En Grecia, columnas y templos se diseñaron con proporciones geométricas.'],[36,'Para medir terrenos, las antiguas civilizaciones usaron cuerdas anudadas que formaban triángulos.'],[50,'En la sala de los elementos fundamentales, todo comienza con un punto: una posición en el espacio, sin dimensiones.'],[54,'Al extenderse, el punto forma una línea, que no tiene principio ni fin.'],[58,'Varias líneas delimitan un plano, una superficie sin espesor.'],[64,'Dos puntos unidos por una recta forman un segmento: tiene extremos, una longitud y un punto medio.'],[79,'Llegamos a la sala de los círculos. Esta circunferencia reúne puntos que están a la misma distancia del centro.'],[83,'Ese punto fijo es el centro.'],[87,'El radio une el centro con la circunferencia.'],[91,'El diámetro atraviesa el centro y une dos puntos opuestos.'],[95,'La cuerda une dos puntos cualesquiera de la circunferencia.'],[99,'La curva es la circunferencia; la región que encierra es el círculo.'],[103,'Observa que el diámetro mide el doble del radio.']];
+AN.forEach((n,i)=>Q.push([108+i*3,n[0]+'. '+n[1]]));
+TR.forEach((t,i)=>Q.push([139+i*4+1,'Triángulo '+t[0].toLowerCase()+': '+t[1]+'.']));
+Q.push([162,'Estas formas sostienen puentes, techos y soportes.'],[167,'La gran sala geométrica reúne puntos, líneas, círculos, ángulos y triángulos.'],[174,'La geometría está en todas partes. Solo necesitas aprender a observarla.'],[179,'Desde las construcciones más antiguas hasta la arquitectura del futuro, la geometría nos permite comprender, representar y transformar el mundo que nos rodea.']);
+const RM=[[0,'Exterior'],[12,'Vestíbulo'],[20,'Sala 1 · Origen de la geometría'],[45,'Sala 2 · Elementos fundamentales'],[75,'Sala 3 · Círculos'],[105,'Sala 4 · Ángulos'],[135,'Sala 5 · Triángulos'],[165,'Gran sala geométrica']];
+// ---- cámara
+const SH=[[22,26,[0,7,9],[0,2,-10]],[32,37,[6,2.5,2],[-2,3,-9]],[47,50,[0,8,10],[0,3,-12]],[56,60,[-5,2.5,0],[0,3,-9]],[77,80,[0,8,10],[0,3,-12]],[90,96,[4,3,-2],[0,4,-8]],[107,109,[0,8,10],[0,3,-12]],[118,124,[5,2.5,1],[0,3,-8]],[137,140,[0,8,10],[0,3,-12]],[150,157,[-4,3,-1],[0,4.5,-10]]];
+// ---- bucle
+let t=0,pl=true,last=performance.now(),voice=false,qi=-1;
+const say=s=>{if(!voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='es-MX';u.rate=.95;speechSynthesis.speak(u)};
+function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;if(pl){t+=dt;if(t>=T){t=T;pl=false;$('pp').textContent='▶'}}$('sl').value=t;
+const z=vz(t),v=Math.abs(vz(t+.1)-z)/.1,ph=t*2.4*Math.min(1,v/1.3+.15),am=Math.min(1,v/1.2)*.7;
+VS.position.set(0,0,z);lL.rotation.x=Math.sin(ph*2)*am;lR.rotation.x=-Math.sin(ph*2)*am;aL.rotation.x=-Math.sin(ph*2)*am*.8;aR.rotation.x=Math.sin(ph*2)*am*.8;VS.position.y=Math.abs(Math.sin(ph*2))*.03*am;hd.rotation.y=.35*Math.sin(t*.6)*(1-am);
+PL.position.set(0,5,z-3);led.color.setHex(TQ).multiplyScalar(sm((t-13)/6));
+DP.forEach(d=>{const o=sm((9-Math.abs(z-d.z))/5);d.a.position.x=-1.5-o*3.1;d.b.position.x=1.5+o*3.1});
+E.forEach(g=>{const u=g.userData,on=t>=u.t0&&t<u.t1;g.visible=on;if(!on)return;g.scale.setScalar(Math.max(.001,sm((t-u.t0)/.7)*sm((u.t1-t)/.5)));g.rotation.y=u.fl==1?.3*Math.sin(t*.7):u.fl==2?.45*Math.sin(t*.8+g.position.x):u.fl==3?t*.6:0});
+DEC.forEach(o=>o.rotation.y=t*o.userData.sp);FG.visible=t>=167;FG.scale.setScalar(Math.max(.001,sm((t-167)/3)));OB.forEach(q=>q[0].rotation.y=t*q[1]);
+// cámara
+const fp=V(0,2.5,z+5.5),fl=V(0,1.7,z-8);let cp=fp.clone(),cl=fl.clone();
+SH.forEach(s=>{const w=sm((t-s[0])/1.2)*sm((s[1]-t)/1.2);if(w>0){cp=lp(cp,V(s[2][0],s[2][1],z+s[2][2]),w);cl=lp(cl,V(s[3][0],s[3][1],z+s[3][2]),w)}});
+const w0=1-sm((t-9)/3);if(w0>0){const u=sm(t/10);cp=lp(cp,lp(V(30,16,78),V(0,3.2,22),u),w0);cl=lp(cl,V(0,4+(1-u)*2,0),w0)}
+const wf=sm((t-168)/12);if(wf>0){cp=lp(cp,V(0,28,-150),wf);cl=lp(cl,V(0,4,-178),wf)}
+C.position.copy(cp);C.lookAt(cl);R.render(S,C);
+let i=-1;Q.forEach((q,k)=>{if(q[0]<=t&&(i<0||q[0]>Q[i][0]))i=k});if(i!=qi){if(pl&&i>qi&&i>=0)say(Q[i][1]);qi=i}
+const so=i>=0&&t-Q[i][0]<Math.min(Q[i][1].length*.07+1.5,(Q.filter(q=>q[0]>Q[i][0]).sort((a,b)=>a[0]-b[0])[0]||[T])[0]-Q[i][0]);$('u').style.opacity=so?1:0;if(i>=0)$('u').textContent=Q[i][1];
+$('t').style.opacity=t>=15&&t<22?1:0;$('f').style.opacity=t>174?1:0;$('fp').style.opacity=t>179?1:0;const rm=RM.reduce((a,r)=>r[0]<=t?r[1]:a,'');$('r').textContent=rm;$('r').style.opacity=t>=12?1:0;
+requestAnimationFrame(frame)}
+$('pp').onclick=()=>{if(t>=T)t=0;pl=!pl;$('pp').textContent=pl?'⏸':'▶';if(!pl&&window.speechSynthesis)speechSynthesis.cancel()};
+$('rs').onclick=()=>{t=0;qi=-1;pl=true;$('pp').textContent='⏸';if(window.speechSynthesis)speechSynthesis.cancel()};
+$('vo').onclick=()=>{voice=!voice;$('vo').textContent=voice?'🔊 Voz':'🔇 Voz';if(!voice&&window.speechSynthesis)speechSynthesis.cancel();else qi=-1};
+$('sl').oninput=e=>{t=+e.target.value;qi=-1;if(window.speechSynthesis)speechSynthesis.cancel()};
+requestAnimationFrame(frame);
+</script></body></html>
